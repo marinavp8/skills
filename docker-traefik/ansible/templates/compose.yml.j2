@@ -1,0 +1,49 @@
+name: edge
+
+services:
+  traefik:
+    image: traefik:{{ traefik_version }}
+    restart: unless-stopped
+    command:
+      - --providers.docker=true
+      - --providers.docker.exposedbydefault=false
+      - --providers.docker.network=web
+      - --entrypoints.web.address=:80
+{% if use_tls | bool %}
+      - --entrypoints.web.http.redirections.entrypoint.to=websecure
+      - --entrypoints.web.http.redirections.entrypoint.scheme=https
+      - --entrypoints.websecure.address=:443
+      - --certificatesresolvers.le.acme.email={{ acme_email }}
+      - --certificatesresolvers.le.acme.storage=/letsencrypt/{{ 'acme-staging' if acme_staging | bool else 'acme' }}.json
+      - --certificatesresolvers.le.acme.httpchallenge.entrypoint=web
+{% if acme_staging | bool %}
+      - --certificatesresolvers.le.acme.caserver=https://acme-staging-v02.api.letsencrypt.org/directory
+{% endif %}
+{% endif %}
+    ports:
+      - "80:80"
+{% if use_tls | bool %}
+      - "443:443"
+{% endif %}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./letsencrypt:/letsencrypt
+    networks: [web]
+
+  whoami:
+    image: traefik/whoami
+    restart: unless-stopped
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.whoami.rule=Host(`whoami.{{ domain }}`)
+{% if use_tls | bool %}
+      - traefik.http.routers.whoami.entrypoints=websecure
+      - traefik.http.routers.whoami.tls.certresolver=le
+{% else %}
+      - traefik.http.routers.whoami.entrypoints=web
+{% endif %}
+    networks: [web]
+
+networks:
+  web:
+    name: web

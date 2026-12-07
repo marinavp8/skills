@@ -1,0 +1,41 @@
+# Todos los puertos escuchan en 127.0.0.1: se accede por el túnel.
+name: extras
+
+services:
+{% if 'portainer' in containers %}
+  portainer:
+    image: portainer/portainer-ce:lts
+    restart: unless-stopped
+    ports: ["127.0.0.1:9443:9443"]
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - portainer:/data
+{% endif %}
+{% if 'postgres' in containers %}
+  postgres:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: [postgres:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 5s
+      retries: 20
+{% endif %}
+{% if 'redis' in containers %}
+  redis:
+    image: redis:7
+    restart: unless-stopped
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+    command: ["sh", "-c", "exec redis-server --requirepass \"$$REDIS_PASSWORD\""]
+    ports: ["127.0.0.1:6379:6379"]
+    volumes: [redis:/data]
+{% endif %}
+
+volumes:
+{% for c in containers %}
+  {{ c }}: {}
+{% endfor %}

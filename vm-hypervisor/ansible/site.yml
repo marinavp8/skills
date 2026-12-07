@@ -1,0 +1,73 @@
+- name: Base (Docker y Traefik)
+  ansible.builtin.import_playbook: ../../docker-traefik/ansible/site.yml
+
+- name: Componentes opcionales
+  hosts: all
+  become: true
+  vars:
+    extras: []
+    extras_dir: /opt/extras
+    containers: "{{ extras | intersect(['portainer', 'postgres', 'redis']) }}"
+  tasks:
+    - name: Herramientas básicas
+      ansible.builtin.apt:
+        name: [git, htop, jq, tmux]
+        lock_timeout: 300
+      when: "'basicos' in extras"
+
+    - name: fail2ban
+      ansible.builtin.apt:
+        name: [fail2ban, python3-systemd]
+        lock_timeout: 300
+      when: "'fail2ban' in extras"
+
+    - name: node-exporter
+      ansible.builtin.apt:
+        name: prometheus-node-exporter
+        lock_timeout: 300
+      when: "'node-exporter' in extras"
+
+    - name: node-exporter solo en 127.0.0.1
+      ansible.builtin.lineinfile:
+        path: /etc/default/prometheus-node-exporter
+        regexp: '^ARGS='
+        line: 'ARGS="--web.listen-address=127.0.0.1:9100"'
+      register: nodeargs
+      when: "'node-exporter' in extras"
+
+    - name: Reiniciar node-exporter
+      ansible.builtin.service:
+        name: prometheus-node-exporter
+        state: restarted
+      when: nodeargs is changed
+
+    - name: Contenedores opcionales
+      when: containers | length > 0
+      block:
+        - name: Carpeta
+          ansible.builtin.file:
+            path: "{{ extras_dir }}"
+            state: directory
+            mode: "0700"
+
+        - name: Contraseñas generadas en el servidor (no se sobrescriben)
+          ansible.builtin.shell: |
+            umask 077
+            printf 'POSTGRES_PASSWORD=%s\nREDIS_PASSWORD=%s\n' "$(openssl rand -hex 24)" "$(openssl rand -hex 24)" > .env
+          args:
+            chdir: "{{ extras_dir }}"
+            creates: "{{ extras_dir }}/.env"
+
+        - name: compose.yml de extras
+          ansible.builtin.template:
+            src: templates/extras.yml.j2
+            dest: "{{ extras_dir }}/compose.yml"
+            mode: "0600"
+            backup: true
+
+        - name: Levantar extras
+          ansible.builtin.command: docker compose up -d --wait
+          args:
+            chdir: "{{ extras_dir }}"
+          register: up
+          changed_when: "'Started' in up.stderr or 'Created' in up.stderr"

@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Las skills del curso y para qué proyectos sirven</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1b1f27;--mu:#5d6675;--bd:#dde1e8;--ac:#2f5fd0;--ok:#1d7a46;--par:#96620a;--no:#b3261e;--code:#eef0f4}
+@media(prefers-color-scheme:dark){:root{--bg:#12151b;--card:#1a1e26;--tx:#e7eaf0;--mu:#9aa3b2;--bd:#2c323d;--ac:#7fa5ff;--ok:#5fcf8f;--par:#e5b04f;--no:#ff8a80;--code:#242a34}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 system-ui,-apple-system,sans-serif}
+header,main,footer{max-width:1080px;margin:0 auto;padding:24px 20px}
+h1{margin:0 0 8px;font-size:2rem;line-height:1.2}
+h2{margin:40px 0 12px;font-size:1.35rem}
+h3{margin:0;font-size:1.1rem}
+p{margin:8px 0}
+a{color:var(--ac)}
+.mu{color:var(--mu)}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.88em;overflow-wrap:anywhere}
+nav{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--bd)}
+nav div{max-width:1080px;margin:0 auto;padding:10px 20px;display:flex;gap:16px;flex-wrap:wrap}
+.box{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:16px 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.skill{scroll-margin-top:70px;display:flex;flex-direction:column;gap:6px}
+.skill h3{font-family:ui-monospace,Menlo,monospace}
+.skill ol{margin:4px 0;padding-left:20px}
+.lbl{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mu);margin-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--bd);border-radius:99px;padding:1px 9px;font-size:.8rem;text-decoration:none;white-space:nowrap}
+.say{border-left:3px solid var(--ac);padding-left:10px;font-style:italic}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+button,input{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:5px 12px}
+button{cursor:pointer}
+button[aria-pressed="true"]{border-color:var(--ac);color:var(--ac);font-weight:600}
+.scroll{overflow-x:auto;background:var(--card);border:1px solid var(--bd);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:.92rem;min-width:640px}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--bd);vertical-align:top}
+tr:last-child td{border-bottom:0}
+.ok{color:var(--ok)}.par{color:var(--par)}.no{color:var(--no)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Las skills del curso y para qué proyectos sirven</h1>
+  <p class="mu">16 skills de la carpeta <code>videos/skills</code>, cruzadas con los 70 proyectos del curso (noviembre 2026).</p>
+</header>
+<nav><div><a href="#que">Qué es una skill</a><a href="#skills">Las 16 skills</a><a href="#proyectos">Proyecto → skills</a><a href="#ideas">Combinaciones</a><a href="#estado">Estado e instalación</a></div></nav>
+<main>
+<section id="que">
+  <h2>Qué es una skill</h2>
+  <div class="box">
+    <p>Una skill es una carpeta con un fichero <code>SKILL.md</code>. Su <b>descripción</b> le dice a Claude Code cuándo usarla, y el cuerpo le dice <b>cómo</b>: qué preguntar, qué pasos seguir, cuándo está terminado y qué no debe hacer. Puede llevar además scripts, plantillas de Ansible o Terraform y documentación.</p>
+    <p>Se activa sola cuando la petición encaja con la descripción, o a mano con <code>/nombre-de-la-skill</code>.</p>
+    <p>Aquí hay dos clases: las <b>con código</b> (traen scripts o plantillas que se ejecutan) y las <b>guías de procedimiento</b> (solo instrucciones).</p>
+  </div>
+</section>
+
+<section id="skills">
+  <h2>Las 16 skills</h2>
+  <div class="filters" id="fs"></div>
+  <div class="grid" id="cards"></div>
+</section>
+
+<section id="proyectos">
+  <h2>Proyecto → skills</h2>
+  <p class="mu">La asignación es una valoración a partir del texto de cada skill y de cada proyecto. <b class="ok">Cubierto</b>: la skill trata el tema. <b class="par">Parcial</b>: ayuda, pero falta algo. <b class="no">Sin skill</b>: no hay ninguna.</p>
+  <p id="resumen"></p>
+  <div class="filters" id="fp"></div>
+  <p><input id="q" type="search" placeholder="Buscar proyecto o skill" aria-label="Buscar proyecto o skill"></p>
+  <div class="scroll"><table><thead><tr><th>ID</th><th>Proyecto</th><th>Skills</th><th>Cobertura</th></tr></thead><tbody id="rows"></tbody></table></div>
+</section>
+
+<section id="ideas">
+  <h2>Combinaciones para proyectos propios</h2>
+  <p class="mu">Ideas de proyectos fuera del temario que se montan encadenando skills.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Proyecto</th><th>Cadena de skills</th></tr></thead>
+    <tbody>
+      <tr><td>SaaS pequeño con login y base de datos</td><td>especificacion-sdd → apps-api-frontend → identidad-oidc → datos-y-colas → docker-traefik → gitlab-cicd</td></tr>
+      <tr><td>Chatbot sobre la documentación de una empresa</td><td>especificacion-sdd → proyectos-ia → datos-y-colas → identidad-oidc → observabilidad</td></tr>
+      <tr><td>Demo efímera con HTTPS para un cliente</td><td>vm-hypervisor (--cloud) → secretos</td></tr>
+      <tr><td>Laboratorio casero de Kubernetes</td><td>vm-hypervisor → tunel-acceso → kubernetes → observabilidad</td></tr>
+      <tr><td>Automatizar facturas de una pyme</td><td>especificacion-sdd → automatizacion-puesto → docker-traefik → secretos</td></tr>
+      <tr><td>Revisión de seguridad antes de publicar una app propia</td><td>seguridad-laboratorio → secretos → gitlab-cicd</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="estado">
+  <h2>Estado e instalación</h2>
+  <div class="box">
+    <p><b>Lo que se ha comprobado, según el README de las skills:</b></p>
+    <ul>
+      <li>Terraform (AWS, Azure, GCP): <code>validate</code> correcto. Sin <code>plan</code> ni <code>apply</code>.</li>
+      <li>Ansible: <code>--syntax-check</code> correcto y la plantilla Compose valida. Sin ejecutar en un servidor.</li>
+      <li>Scripts shell: solo sintaxis. <code>vm-hypervisor</code> solo se ha probado de verdad con KVM remoto; en la nube no ha creado nada.</li>
+    </ul>
+    <p>Conviene probar cada una en un entorno desechable antes de usarla en clase.</p>
+    <p><b>Instalar</b> (desde la carpeta <code>skills/</code>). Claude Code las lee de <code>.claude/skills/</code> o <code>~/.claude/skills/</code>:</p>
+    <p><code>mkdir -p ~/.claude/skills; for d in "$PWD"/*/; do ln -s "${d%/}" ~/.claude/skills/; done</code></p>
+    <p class="mu">Si ya existe una skill con el mismo nombre en <code>~/.claude/skills/</code>, revísala antes de enlazar.</p>
+  </div>
+</section>
+</main>
+<footer class="mu">Fuentes: <code>videos/skills/*/SKILL.md</code>, su README y <code>nov-2026-proyectos/index.html</code>.</footer>
+
+<script>
+// [nombre, tipo, qué hace, pasos, límite, frase de ejemplo]
+const S=[
+["especificacion-sdd","guía","Convierte una idea en una especificación comprobable antes de programar: casos de uso, criterios Given/When/Then, invariantes, ADRs, plan y evals.",["Entrevistar: problema, usuarios, alcance","Escribir specs/ y validarlas contigo","Un test por criterio; hooks para las reglas fijas"],"No se programa hasta validar la spec; nada de «rápido» o «robusto» sin número.","Especifica una app de reservas antes de escribir código"],
+["vm-hypervisor","con código","Crea, valida o borra máquinas en tu propio hardware (KVM, LXC, Firecracker, Proxmox, Hyper-V, VirtualBox) o spot en AWS, Azure y GCP con Terraform, con Docker, Traefik, túnel, evidencias e informe.",["Elegir hipervisor o nube y preguntar lo que falte","Comprobar y enseñar el plan; esperar confirmación","Crear con scripts/vm.sh y validar"],"Nada se crea ni se borra sin confirmación. En hipervisor, red en puente; en la nube, spot sin datos sin copia.","Crea una máquina spot en AWS para una demo"],
+["docker-traefik","con código","Instala Docker y Traefik v3 con Ansible: enrutado por labels y TLS de Let's Encrypt sobre nip.io o sslip.io.",["Comprobar que 80/443 están libres","Lanzar el playbook","Probar en staging y pasar a producción"],"No publicar bases de datos ni el dashboard sin autenticación.","Pon HTTPS en el servidor"],
+["instalar-temps","guía","Instala Temps, plataforma de despliegue autoalojada, en tu equipo, en un servidor o en la nube, y despliega el primer proyecto siguiendo la guía oficial.",["Elegir destino y email de administrador","Comprobar, confirmar e instalar","Desplegar y verificar que responde"],"Contraseñas, login y huella SSH los gestiona el usuario fuera del chat; nada de pago sin precio aprobado.","Instala Temps y despliega el proyecto de este directorio"],
+["tunel-acceso","con código","Llega a máquinas o servicios no accesibles directamente: SSH local/remoto/SOCKS, ProxyJump, Tailscale o Cloudflare Tunnel.",["Elegir el tipo de túnel","Validar el camino y el puerto","Abrir, verificar y dar el comando de cierre"],"Escuchar en 127.0.0.1; confirmar antes de exponer algo fuera.","Conéctame a la base de datos del servidor"],
+["gitlab-cicd","guía","Repositorios, merge requests y pipelines en el GitLab del curso, con despliegue por SSH y Docker Compose.",[".gitignore y .env.example antes del primer commit","Pipeline lint → test → build → deploy","Clave SSH nueva solo para CI; rollback documentado"],"Confirmar antes de push o desplegar; nunca tokens en el repo.","Crea el pipeline de esta app y despliégala"],
+["secretos","guía","Contraseñas y tokens a tres niveles: .env en el host, variables de CI y OpenBao con rotación.",["Inventariar secretos","Buscar fugas con gitleaks","Configurar OpenBao con políticas mínimas"],"No muestra valores; si hay fuga, se rota.","Revisa si hay secretos en el repo e instala OpenBao"],
+["identidad-oidc","guía","Login único con Keycloak: clientes OIDC, PKCE, roles, MFA, federación y protección de APIs con JWT.",["Keycloak + PostgreSQL tras Traefik","Un realm propio y un cliente por app","Tests de 401, 403 y redirects"],"Sin flujo implícito ni password grant; redirects exactos.","Añade login con Keycloak a mi SPA"],
+["cloud-aws","guía","Infraestructura AWS con Terraform: VPC, EC2, S3 + CloudFront, RDS e IAM mínimo.",["Verificar perfil y región","plan y coste (NAT Gateway, RDS, IPs)","Alarma de presupuesto y comando de destrucción"],"Sin claves en el código ni AdministratorAccess para apps.","Publica la web en S3 con CloudFront"],
+["kubernetes","guía","Clúster k3s o kubeadm con ingress, certificados y almacenamiento persistente.",["Crear nodos con las skills de VM","Instalar con Ansible y versión fijada","Manifiestos o Helm en git con probes y límites"],"No exponer el API server a Internet.","Monta un k3s de tres nodos"],
+["observabilidad","guía","Métricas, logs y trazas con Prometheus, Grafana, Loki, OpenTelemetry y Jaeger, con alertas.",["Decidir qué debe responder el panel","Levantar el stack con Compose","Instrumentar y probar una alerta"],"Sin datos personales en logs; Grafana con autenticación.","Quiero ver trazas de mis microservicios"],
+["apps-api-frontend","guía","APIs REST y GraphQL, microservicios, API gateway y microfrontends con contrato y tests.",["Contrato antes que código","Un servicio, una base de datos","Tests unitarios, de contrato y E2E en CI"],"Terminado solo si docker compose up arranca de cero y pasa los tests.","Haz una tienda con microservicios"],
+["datos-y-colas","guía","PostgreSQL con pgvector, MongoDB, Redis, RabbitMQ o Kafka, autoalojados o gestionados.",["Compose con versión fijada y healthcheck","Usuario con permisos mínimos y migraciones","Backup y prueba de restauración"],"No borra volúmenes ni hace DROP sin permiso.","Necesito Postgres y una cola para pedidos"],
+["proyectos-ia","guía","Agentes, multiagente, RAG, servidores MCP, datasets, fine-tuning y redes neuronales.",["Definir la evaluación y una línea base","Construir con límites de coste e iteraciones","Comparar antes y después"],"No enviar datos confidenciales fuera sin permiso.","Crea un RAG con citas sobre estos PDFs"],
+["automatizacion-puesto","guía","Tareas de oficina con IA: correo, reuniones, facturas, informes, agenda, n8n y onboarding.",["Describir el proceso manual","Elegir lo más simple: script, n8n o agente","Revisión humana y registro"],"Por defecto solo borradores: no envía ni da de alta sin aprobación.","Automatiza el triaje de mi correo"],
+["seguridad-laboratorio","guía","Auditoría defensiva de sistemas propios: dependencias, SBOM, secretos, SAST y análisis de tráfico.",["Confirmar autorización","Escanear código y cadena de suministro","Informe con severidad y remediación"],"Nunca contra sistemas de terceros.","Audita las dependencias de este proyecto"]
+];
+
+const A={spec:"especificacion-sdd",vm:"vm-hypervisor",spot:"vm-hypervisor",tr:"docker-traefik",tun:"tunel-acceso",ci:"gitlab-cicd",sec:"secretos",id:"identidad-oidc",aws:"cloud-aws",k8s:"kubernetes",obs:"observabilidad",app:"apps-api-frontend",data:"datos-y-colas",ia:"proyectos-ia",auto:"automatizacion-puesto",seg:"seguridad-laboratorio"};
+
+// "Proyecto|alias de skills|nota". Nota: "~texto" = parcial; sin alias = sin skill.
+const B=[
+["SETUP","Setup",[
+"Primeros pasos con GitLab|ci","Uso de la CLI glab|ci|~La skill se centra en repos y pipelines; para glab completo, la skill externa glab","Pipelines de CI/CD en GitLab|ci","Acceso al servidor de despliegue|tun","Desplegar una app con Docker Compose|tr ci","Publicar sitios estáticos y apps pequeñas|ci|~Delega en la skill externa estaticos","Gestión de secretos con .env|sec","Secretos en CI y en OpenBao|sec ci","Login con OIDC en una app|id","OIDC para GitLab y para el servidor|id tr|~El SSO de GitLab no está detallado"]],
+["SPEC","Especificación",[
+"Spec-driven development (SDD)|spec","Criterios de aceptación comprobables|spec","Casos de uso y escenarios|spec","Skills reutilizables para agentes||Para esto existe la skill externa skill-creator","Hooks para imponer las reglas|spec|~Solo los menciona; para configurarlos, la skill update-config","Criterios de evaluación|spec","Evals automatizadas|spec ci","Registro de decisiones de arquitectura (ADR)|spec","Invariantes del sistema|spec","Elefantes y peces|spec"]],
+["INFRA","Infraestructura",[
+"Reverse proxy con Traefik y TLS automático|tr","Traefik avanzado: middlewares y rate limiting|tr|~Faltan middlewares, rate limit y balanceo","Despliegue en AWS con EC2 y Security Groups|aws spot","Almacenamiento y CDN en AWS: S3 + CloudFront|aws","Base de datos gestionada en AWS (RDS)|aws data|~No trata la réplica de lectura","SSO con Keycloak|id tr","Keycloak federado: Google/GitHub y MFA|id|~Faltan las políticas de contraseñas","Gestión de secretos con OpenBao|sec","Nube privada con OpenStack||No hay skill de OpenStack todavía","Stack completo con IaC y observabilidad|obs tr aws"]],
+["DEV","Desarrollo",[
+"Tienda con microservicios|app data","API Gateway y descubrimiento de servicios|app tr","Comunicación asíncrona con colas|data","Microfrontends con Module Federation|app","Microfrontends con Web Components|app","API REST segura con JWT y roles|app id|~No detalla los refresh tokens","API protegida con OAuth2 + Keycloak|id app","API GraphQL con control de acceso|app id","Contrato de API con OpenAPI y tests|app ci","Observabilidad distribuida|obs app"]],
+["IA","Inteligencia Artificial",[
+"Agente con herramientas (tool calling)|ia","Sistema multi-agente|ia|~Lo cita sin pautas de orquestación","RAG sobre documentación propia|ia data","RAG avanzado: reranking y evaluación|ia|~No detalla búsqueda híbrida ni reranker","Fine-tuning de un modelo pequeño|ia spot","Preparación y curación de datasets|ia","Servidor MCP propio|ia","WebMCP: herramientas expuestas desde la web|ia|~Solo lo menciona","Red neuronal desde cero|ia|~Pautas generales de entrenamiento","Redes neuronales con PyTorch: visión|ia spot"]],
+["AUTO","Automatización",[
+"Triaje automático del correo|auto","Resumidor de reuniones|auto","Asistente de documentos y contratos|auto","Generador de informes desde datos|auto","Automatización con n8n|auto tr","Agente de agenda y calendario|auto ia","Chatbot interno sobre la wiki de la empresa|auto ia data","Automatización de facturas y gastos|auto","Asistente de código para el equipo|auto ci ia|~Pide GitHub Actions y las skills solo tratan GitLab CI","Onboarding automatizado de empleados|auto id"]],
+["SEC","Seguridad",[
+"Captura y análisis de tráfico con Wireshark|seg vm","Monitor de red con Zeek|seg","IDS/IPS con Suricata|seg vm","Interceptar tráfico HTTP(S) con mitmproxy|seg","Análisis de tráfico con IA|seg ia","Auditoría de dependencias con SCA|seg","SBOM y trazabilidad de la cadena de suministro|seg","Dependabot y Renovate en CI|seg ci|~Poco detalle sobre su configuración","Escaneo de secretos y SAST|seg sec ci","Dashboard de seguridad unificado|obs seg"]]
+];
+
+const P=B.flatMap(([code,block,list])=>list.map((s,i)=>{
+  const [name,al="",note=""]=s.split("|");
+  const skills=al?[...new Set(al.split(" ").map(a=>A[a]))]:[];
+  const cov=!skills.length?"no":note.startsWith("~")?"par":"ok";
+  return {id:code+"-"+String(i+1).padStart(2,"0"),block,name,skills,cov,note:note.replace(/^~/,"")};
+}));
+const $=id=>document.getElementById(id);
+const link=n=>`<a class="chip" href="#s-${n}" data-s="${n}">${n}</a>`;
+
+function filters(el,opts,fn){
+  opts.forEach((o,i)=>{
+    const b=document.createElement("button");
+    b.textContent=o;b.setAttribute("aria-pressed",i===0);
+    b.onclick=()=>{el.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));fn(o)};
+    el.appendChild(b);
+  });
+}
+
+$("cards").innerHTML=S.map(([n,t,d,steps,lim,say])=>{
+  const ps=P.filter(p=>p.skills.includes(n));
+  return `<article class="box skill" id="s-${n}" data-t="${t}">
+  <h3>${n}</h3><div><span class="chip">${t}</span></div><p>${d}</p>
+  <div class="lbl">Cómo trabaja</div><ol>${steps.map(x=>`<li>${x}</li>`).join("")}</ol>
+  <div class="lbl">Límite</div><div>${lim}</div>
+  <div class="lbl">Pídeselo así</div><div class="say">«${say}»</div>
+  <details><summary>Sirve para ${ps.length} proyectos del curso</summary><ul>${ps.map(p=>`<li><b>${p.id}</b> ${p.name}</li>`).join("")}</ul></details>
+</article>`}).join("");
+
+const showCards=t=>document.querySelectorAll(".skill").forEach(c=>c.hidden=!(t==="Todas"||(t==="Con código")===(c.dataset.t==="con código")));
+filters($("fs"),["Todas","Con código","Guías"],showCards);
+
+let block="Todos";
+const label={ok:"Cubierto",par:"Parcial",no:"Sin skill"};
+function render(){
+  const q=$("q").value.trim().toLowerCase();
+  const r=P.filter(p=>(block==="Todos"||p.block===block)&&(!q||(p.id+" "+p.name+" "+p.skills.join(" ")).toLowerCase().includes(q)));
+  $("rows").innerHTML=r.map(p=>`<tr><td>${p.id}</td><td>${p.name}</td><td><div class="chips">${p.skills.map(link).join("")||"—"}</div></td><td><b class="${p.cov}">${label[p.cov]}</b>${p.note?`<div class="mu">${p.note}</div>`:""}</td></tr>`).join("")||`<tr><td colspan="4">Sin resultados</td></tr>`;
+}
+filters($("fp"),["Todos",...B.map(b=>b[1])],b=>{block=b;render()});
+$("q").oninput=render;
+render();
+const count=c=>P.filter(p=>p.cov===c).length;
+$("resumen").innerHTML=`De ${P.length} proyectos: <b class="ok">${count("ok")} cubiertos</b>, <b class="par">${count("par")} parciales</b> y <b class="no">${count("no")} sin skill</b>.`;
+
+// Al pulsar una skill en la tabla, quitar el filtro de tarjetas para que se vea
+$("rows").onclick=e=>{if(e.target.dataset.s)$("fs").querySelector("button").click()};
+</script>
+</body>
+</html>

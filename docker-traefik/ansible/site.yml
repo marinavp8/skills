@@ -1,0 +1,76 @@
+- name: Docker y Traefik
+  hosts: all
+  become: true
+  vars:
+    tls_mode: letsencrypt
+    acme_staging: true
+    dns_suffix: nip.io
+    traefik_version: "v3.6"
+    stack_dir: /opt/docker-stack
+    public_ip: "{{ ansible_host }}"
+    domain: "{{ public_ip | replace('.', '-') }}.{{ dns_suffix }}"
+    use_tls: "{{ tls_mode == 'letsencrypt' }}"
+  pre_tasks:
+    - name: Esperar a que SSH responda
+      ansible.builtin.wait_for_connection:
+        timeout: 300
+    - name: Recoger datos del sistema
+      ansible.builtin.setup:
+    - name: Exigir el email para Let's Encrypt
+      ansible.builtin.assert:
+        that: acme_email is defined and '@' in acme_email
+        fail_msg: "Falta -e acme_email=tu@correo"
+      when: use_tls | bool
+  gather_facts: false
+  tasks:
+    - name: Dependencias
+      ansible.builtin.apt:
+        name: [ca-certificates, curl, python3-debian]
+        update_cache: true
+        lock_timeout: 300
+
+    - name: Repositorio oficial de Docker
+      ansible.builtin.deb822_repository:
+        name: docker
+        types: deb
+        uris: "https://download.docker.com/linux/{{ ansible_facts['distribution'] | lower }}"
+        suites: "{{ ansible_facts['distribution_release'] }}"
+        components: stable
+        signed_by: "https://download.docker.com/linux/{{ ansible_facts['distribution'] | lower }}/gpg"
+
+    - name: Instalar Docker
+      ansible.builtin.apt:
+        name: [docker-ce, docker-ce-cli, containerd.io, docker-buildx-plugin, docker-compose-plugin]
+        update_cache: true
+        lock_timeout: 300
+
+    - name: Servicio Docker activo
+      ansible.builtin.service:
+        name: docker
+        state: started
+        enabled: true
+
+    - name: Carpetas del stack
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        mode: "0700"
+      loop: ["{{ stack_dir }}", "{{ stack_dir }}/letsencrypt"]
+
+    - name: compose.yml
+      ansible.builtin.template:
+        src: templates/compose.yml.j2
+        dest: "{{ stack_dir }}/compose.yml"
+        mode: "0600"
+        backup: true
+
+    - name: Levantar el stack
+      ansible.builtin.command: docker compose up -d --remove-orphans
+      args:
+        chdir: "{{ stack_dir }}"
+      register: up
+      changed_when: "'Started' in up.stderr or 'Created' in up.stderr"
+
+    - name: URL de prueba
+      ansible.builtin.debug:
+        msg: "{{ 'https' if use_tls | bool else 'http' }}://whoami.{{ domain }}"
